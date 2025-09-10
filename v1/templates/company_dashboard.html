@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Dashboard</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #ffffff;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+    }
+    h1 {
+        text-align: center;
+        font-size: 2.2rem;
+        font-weight: bold;
+        margin-bottom: 30px;
+        animation: typewriter 3s steps(40) 1;
+        overflow: hidden;
+        border-right: .15em solid #764ba2;
+        white-space: nowrap;
+    }
+    @keyframes typewriter {
+        from { width: 0; }
+        to { width: 100%; }
+    }
+
+    .search-container {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 50px;
+    }
+    .search-container input[type="text"] {
+        padding: 12px 15px;
+        width: 300px;
+        max-width: 80%;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 1rem;
+        margin-right: 10px;
+        outline: none;
+    }
+    .search-container button {
+        padding: 12px 25px;
+        border-radius: 8px;
+        border: none;
+        background-color: #764ba2;
+        color: white;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+    .search-container button:hover {
+        background-color: #667eea;
+    }
+
+    .chart-section {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+    table {
+        width: 90%;
+        margin: 0 auto 50px auto;
+        border-collapse: collapse;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: center;
+    }
+    th {
+        background-color: #764ba2;
+        color: white;
+    }
+    tr:nth-child(even) { background-color: #f2f2f2; }
+
+    td span {
+        font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+        .search-container {
+            flex-direction: column;
+            align-items: center;
+        }
+        .search-container input[type="text"] {
+            margin-bottom: 10px;
+            margin-right: 0;
+        }
+        .search-container button {
+            width: 100%;
+        }
+        table { font-size: 0.85rem; }
+    }
+</style>
+</head>
+<body>
+
+<h1>Welcome to the Dashboard</h1>
+
+<!-- Search box -->
+<div class="search-container">
+    <input type="text" id="companyName" placeholder="Enter company name" required>
+    <button id="searchBtn">Go</button>
+</div>
+
+<!-- Price Shocker Chart -->
+<div class="chart-section">
+    <h2>NSE Price Shocker</h2>
+    <img src="data:image/png;base64,{{ shocker_chart }}" alt="Price Shocker Chart">
+</div>
+
+<!-- Most Active Stocks Chart -->
+<div class="chart-section">
+    <h2>Most Active Stocks</h2>
+    <img src="data:image/png;base64,{{ active_chart }}" alt="Most Active Stocks Chart">
+</div>
+
+<!-- Stocks Table -->
+<div class="chart-section">
+    <h2>Top Stocks Table</h2>
+    <table>
+        <tr>
+            <th>Ticker</th>
+            <th>Company</th>
+            <th>Price</th>
+            <th>% Change</th>
+            <th>Volume</th>
+        </tr>
+        {% for stock in stocks %}
+        <tr>
+            <td>{{ stock.ticker }}</td>
+            <td>{{ stock.company }}</td>
+            <td>{{ stock.price }}</td>
+            <td>
+                {% if stock.percent_change >= 0 %}
+                    <span style="color:green;">&#9650; {{ stock.percent_change }}</span>
+                {% else %}
+                    <span style="color:red;">&#9660; {{ stock.percent_change }}</span>
+                {% endif %}
+            </td>
+            <td>{{ stock.volume }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<script>
+const searchBtn = document.getElementById('searchBtn');
+searchBtn.addEventListener('click', function() {
+    const companyName = document.getElementById('companyName').value.trim();
+    if (companyName) {
+        window.location.href = `/api/company-report/?company_name=${encodeURIComponent(companyName)}`;
+    }
+});
+</script>
+</body>
+</html>

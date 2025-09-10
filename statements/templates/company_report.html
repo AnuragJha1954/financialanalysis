@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ company_name }} - Financial Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset & Base */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #f9f9f9; color: #2c3e50; line-height: 1.6; padding: 30px; }
+        h1, h2, h3 { font-weight: 700; }
+        h1 { font-size: 2rem; margin-bottom: 20px; color: #1f3a93; }
+        h2 { font-size: 1.5rem; margin-bottom: 15px; border-bottom: 2px solid #e0e0e0; padding-bottom: 5px; }
+        h3 { font-size: 1.2rem; margin-top: 20px; color: #34495e; }
+
+        /* Sections */
+        .section { background: #fff; padding: 20px 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 30px; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px 15px; text-align: left; }
+        th { background: #1f3a93; color: #fff; font-weight: 600; }
+        td { background: #fdfdfd; }
+        tr:nth-child(even) td { background: #f5f6fa; }
+        table caption { caption-side: top; font-weight: 600; margin-bottom: 10px; }
+
+        /* Charts */
+        img { max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-top: 15px; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { padding: 15px; }
+            h1 { font-size: 1.6rem; }
+            h2 { font-size: 1.3rem; }
+            h3 { font-size: 1.1rem; }
+            th, td { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Financial Report – {{ company_name }}</h1>
+
+    <div class="section">
+        <h2>Statements</h2>
+        {% for section, data in statements.items %}
+            <h3>{{ section|capfirst }}</h3>
+            <table>
+                <tr><th>Item</th><th>Value</th></tr>
+                {% for key, value in data.items %}
+                    <tr>
+                        <td>{{ key|capfirst }}</td>
+                        <td>{{ value }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% endfor %}
+    </div>
+
+    <div class="section">
+        <h2>Calculated Ratios</h2>
+        <table>
+            <tr><th>Ratio</th><th>Value</th></tr>
+            {% for key, value in ratios.items %}
+                <tr>
+                    <td>{{ key }}</td>
+                    <td>{{ value|floatformat:2 }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+<div class="section">
+    <h2>Historical Price Data (6M)</h2>
+    {% if price_chart %}
+        <img src="{{ price_chart }}" alt="Price Chart" style="width:100%; height:auto;">
+    {% else %}
+        <p>No price data available.</p>
+    {% endif %}
+</div>
+
+    <div class="section">
+        <h2>Historical Stats</h2>
+        {% for stat, info in historical_stats.items %}
+            <h3>{{ stat|capfirst }}</h3>
+            {% if info.chart %}
+                <img src="{{ info.chart }}" alt="{{ stat }} chart" style="width:100%; height:auto;">
+            {% else %}
+                <p>No data available for {{ stat }}.</p>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+</body>
+</html>
